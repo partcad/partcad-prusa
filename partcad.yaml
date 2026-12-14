@@ -1,0 +1,56 @@
+# PrusaSlicer, as the route a printed part is printed with.
+#
+# A package names this as the implementation of a printed part's route, and
+# `pc cam` writes the part's G-code with PrusaSlicer rather than with
+# PartCAD's own route ('//builtin/cam:gcode'):
+#
+#   parts:
+#     bracket:
+#       manufacturing:
+#         method: additive
+#         fff:
+#           implementation: //pub/feature/cam/prusaslicer:gcode
+#           layerHeight: 0.2 mm
+#           ...
+#
+# or one run asks for it: 'pc cam -i //pub/feature/cam/prusaslicer:gcode
+# bracket'. See this package's README.md.
+name: //pub/feature/cam/prusaslicer
+desc: |
+  The G-code [PrusaSlicer](https://www.prusa3d.com/prusaslicer/) writes for a
+  printed part: sliced with what the part's printer states (`fff:`), over a
+  PrusaSlicer profile of the package's own, with support wherever the print
+  needs it.
+
+# What the script and the wrapper PartCAD runs it through import: the OCCT the
+# design arrives in and is meshed with, at the build PartCAD's own route pins.
+pythonRequirements:
+  - cadquery-ocp-novtk==7.9.3.1.1
+
+cam:
+  gcode:
+    desc: G-code sliced by PrusaSlicer, with support wherever the print needs it.
+    path: cam_prusaslicer.py
+    # What PrusaSlicer calls its programs, and what a printer's SD card and
+    # every print server expect.
+    extension: gcode
+    # Where PrusaSlicer comes from in the 'docker' sandbox: this repository's
+    # image, PartCAD's Python base with PrusaSlicer in it, at the tag
+    # './image-tag.sh' prints. Anywhere else it is the machine's own
+    # PrusaSlicer: on the PATH, where its installers put it, or wherever
+    # PARTCAD_PRUSA_SLICER points.
+    dockerImage: ghcr.io/partcad/partcad-cam-prusaslicer:ed7abad24cd8
+    # What this route lays besides the part: support, wherever the print needs
+    # it, whatever a profile says. So it prints whatever hangs, and PartCAD's
+    # 'printability' check warns of no overhang on a part routed here. Read by
+    # PartCAD from this declaration alone, and never handed to the script.
+    maxOverhangArea: .inf
+    # The one parameter that names a file of the part's package: sent along
+    # with the request where the sandbox exchanges files rather than sharing
+    # them.
+    packageFiles: [profile]
+    # A PrusaSlicer config in the part's package (File > Export > Export
+    # Config), sliced under what the part's printer states: its printer
+    # limits, temperatures, cooling, retraction, bed and first layer are what
+    # the part leaves unsaid. Unset, PrusaSlicer's own defaults are.
+    # profile: prusaslicer.ini

@@ -1,0 +1,31 @@
+# This package's tests, against the PrusaSlicer Ubuntu ships: the settings it is
+# handed, and real slices of real solids.
+name: Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: "pytest"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: PrusaSlicer
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends prusa-slicer
+      # The OCCT build PartCAD's own route pins, which is what 'partcad.yaml'
+      # asks for: the tests mesh real solids with it.
+      - name: Python
+        run: pip install pytest "cadquery-ocp-novtk==7.9.3.1.1"
+      - name: pytest
+        run: pytest -c /dev/null --rootdir . .
