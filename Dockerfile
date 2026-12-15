@@ -17,7 +17,7 @@ ARG ARCH=amd64
 FROM ghcr.io/partcad/partcad-container-python:py${PYTHON_VERSION}-${ARCH}
 
 LABEL partcad.image="1"
-LABEL org.opencontainers.image.source="https://github.com/partcad/partcad-cam-prusaslicer"
+LABEL org.opencontainers.image.source="https://github.com/partcad/partcad-prusa"
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive

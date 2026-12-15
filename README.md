@@ -1,4 +1,4 @@
-# partcad-cam-prusaslicer
+# partcad-prusa
 
 A PartCAD package that prints a part with [PrusaSlicer](https://www.prusa3d.com/prusaslicer/):
 `pc cam` writes the part's G-code with PrusaSlicer rather than with PartCAD's own route
